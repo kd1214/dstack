@@ -32,6 +32,7 @@ When bootstrapping or pruning `AGENTS.md` (Mode A) in a host that supports spawn
 3. Write or update `AGENTS.md` (`≤ 100` lines) around 4 high-leverage sections:
    - **Verified Commands**: Exact install, typecheck, lint, single-test, and full-test commands.
    - **Real-Surface Smoke Recipe**: Exact local command(s) `verify-work` can run to exercise the real CLI, server endpoint, or UI artifact beyond mocked tests.
+     - *Progressive Feature Map for multi-surface apps*: Keep smoke commands inline in `AGENTS.md` for small or CLI repos. For multi-page web apps or multi-endpoint services that would overflow 100 lines, scan routes, CLI commands, APIs, E2E specs, and flags to generate or refresh `docs/feature-map.md` and add a 1-line pointer in `AGENTS.md`. Record only **Reach** (entrypoint/auth/flags) → **Drive** (steps/inputs) → **Observable Proof** (external output/UI state), never internal source paths. On refresh, prune retired flows and add new flows without weakening existing expectations.
    - **Architecture Boundaries**: 3–6 non-obvious module invariants or source-of-truth rules.
    - **Repo Landmines**: Sharp repo-specific footguns (generated files never to hand-edit, required env/sandbox flags, migration traps).
 4. Show `git diff` for user review before committing.

@@ -14,7 +14,7 @@ Prevent premature "done" claims and AI bloat by enforcing **real-surface proof +
 ## Iron Laws
 
 1. **No claim without fresh evidence**: Never state "tests pass", "build succeeds", or "bug is fixed" unless you executed the exact command **after the final edit** and observed its exit code and output.
-2. **Real surface over proxies (`Prove It Works`)**: `"It compiles"`, file timestamps, and heavily mocked unit tests are proxies—not proof. Alongside automated tests, verify the **real artifact directly** whenever locally runnable (execute the real CLI command, hit the real local endpoint, inspect actual generated files/DB/UI output; check `AGENTS.md` first for any project smoke-test recipe).
+2. **Real surface over proxies (`Prove It Works`)**: `"It compiles"`, file timestamps, and heavily mocked unit tests are proxies—not proof. Alongside automated tests, verify the **real artifact directly** whenever locally runnable (execute the real CLI command, hit the real local endpoint, inspect actual generated files/DB/UI output; check `AGENTS.md` and `docs/feature-map.md` if present for smoke-test recipes and user-facing contracts).
 3. **Scope fidelity**: Do not expand scope or add features during verification. Only fix broken checks or strip slop introduced by the current diff.
 4. **Fail loudly & explain numbers**: If a check cannot run (missing credentials, sandbox/network limit), mark it **UNVERIFIED** with the exact reason—never fabricate a pass. When reporting performance metrics, include the baseline and explain *why* the number moved.
 
@@ -32,6 +32,7 @@ Prevent premature "done" claims and AI bloat by enforcing **real-surface proof +
 
 ### Step 3: Run Fast Checks & Real-Surface Proof
 - Execute project checks from fastest to deepest: typecheck / lint → targeted tests → full relevant suite / build → **real-surface smoke check**.
+- **Feature Map sync & regression guard**: If `docs/feature-map.md` exists and covers a touched user flow, exercise its **Reach → Drive → Observable Proof** steps. Treat unintended breaks as a **regression bug** and fix the code (never weaken map expectations to pass). When the task intentionally adds or changes UX or entrypoints, update `docs/feature-map.md` in the same change and highlight the update in the receipt for user confirmation.
 - If Step 2 modified any file, **re-run verification after those cleanup edits**.
 
 ### Step 4: Emit a Concise Verification Receipt
@@ -47,3 +48,4 @@ Output a tight, scannable receipt:
 - Phrases like "should work now", "looks good", or "passes as expected" without fresh command output.
 - Trusting mocked unit tests alone when the real CLI, script, or server can be exercised locally in seconds.
 - Citing a test run from *before* your last cleanup edit.
+- Weakening a test assertion or `docs/feature-map.md` expectation to paper over a failing real-surface check.

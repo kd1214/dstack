@@ -101,7 +101,7 @@ flowchart LR
 1. **[`plan-change`](skills/plan-change/SKILL.md)**（`stage: plan` · `scope: core`）
    - **核心咬合力**：严格只读；小改动自动降级 5 行速览；复杂改动强制画出 **≥2 种具体数据结构/签名形态**、单一状态源（拒绝布尔状态泥潭）、**先减后加（Subtract Before You Add）**，并结合 [blast-radius.md](skills/plan-change/references/blast-radius.md) 核查切斯特顿栅栏历史提交与下游契约。
 2. **[`verify-work`](skills/verify-work/SKILL.md)**（`stage: verify` · `scope: core`）
-   - **核心咬合力**：最后一次修改后必须重跑真实校验命令；**真实运行面优于代理指标**（编译通过和全 Mock 单测只是代理指标，本地可跑时必须实测真实 CLI/接口/产物）；按 [anti-slop.md](skills/verify-work/references/anti-slop.md) 清理代码冗余与文档 AI 腔。
+   - **核心咬合力**：最后一次修改后必须重跑真实校验命令；**真实运行面优于代理指标**（编译通过和全 Mock 单测只是代理指标，本地可跑时必须实测真实 CLI/接口/产物）；项目存在 `docs/feature-map.md` 时自动对照验证并在需求改版时随单同步（严禁回归失败时偷偷降标放水）；按 [anti-slop.md](skills/verify-work/references/anti-slop.md) 清理代码冗余与文档 AI 腔。
 3. **[`review-code`](skills/review-code/SKILL.md)**（`stage: verify` · `scope: core`）
    - **核心咬合力**：严格只读；**“没证穿的发现只是个人观点”**（每条问题必须附 `/tmp` 非破坏性复现输出或完整 `file:line` 失败路径）；结合 [review-lenses.md](skills/review-code/references/review-lenses.md) 兼顾逻辑安全漏洞与 Ousterhout 浅模块透传检查；内置反盲从 PR 评论评估模式。
 4. **[`ship-pr`](skills/ship-pr/SKILL.md)**（`stage: ship` · `scope: core`）
@@ -118,7 +118,7 @@ flowchart LR
 8. **[`trace-code`](skills/trace-code/SKILL.md)**（`stage: plan` · `scope: extra`）
    - **核心咬合力**：严格只读；每一跳必须附真实已读 `file:line`（动态分发盲区显式标 `UNTRACED`，严禁靠猜补齐）；结合 `git log -S/-L` 挖出老代码真实历史约束；严格排除单文件简单问答防误触发。
 9. **[`sync-rules`](skills/sync-rules/SKILL.md)**（`stage: tune` · `scope: extra`）
-   - **核心咬合力**：**结构优先、文字兜底**（能用 Lint/类型/脚本卡死的绝不写空话）；硬控 `AGENTS.md` `≤ 100` 行且严禁抄录 `ls` 目录树；所有写入命令必须实跑确认 `exit 0`；自动沉淀真实冒烟配方与当次踩坑雷区，`CLAUDE.md` 统一收敛为 `@AGENTS.md` 轻量指针。
+   - **核心咬合力**：**结构优先、文字兜底**（4 级防呆阶梯 + 旧错反证与规则退场）；硬控 `AGENTS.md` `≤ 100` 行且严禁抄录 `ls` 目录树；所有写入命令必须实跑确认 `exit 0`；自动沉淀真实冒烟配方（多入口复杂应用自动生成/巡检用户视角的 `docs/feature-map.md`）与当次踩坑雷区，`CLAUDE.md` 统一收敛为 `@AGENTS.md` 轻量指针。
 
 ---
 

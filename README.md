@@ -101,7 +101,7 @@ flowchart LR
 1. **[`plan-change`](skills/plan-change/SKILL.md)** (`stage: plan` · `scope: core`)
    - **Core Guardrails**: Strictly read-only; auto-downgrades small tweaks to 5 lines; Full Plan enforces sketching **≥2 concrete type/signature shapes**, single state ownership (banning boolean-flag soup), **Subtract Before You Add** (redesigning 3rd-time patch sites), and [blast-radius.md](skills/plan-change/references/blast-radius.md) checks.
 2. **[`verify-work`](skills/verify-work/SKILL.md)** (`stage: verify` · `scope: core`)
-   - **Core Guardrails**: Fresh command execution required *after* final cleanup edit; **Real Surface > Proxies** (compilation and mocked tests alone do not count when the real CLI/API/UI can run locally); diff-scoped code & prose cleanup via [anti-slop.md](skills/verify-work/references/anti-slop.md).
+   - **Core Guardrails**: Fresh command execution required *after* final cleanup edit; **Real Surface > Proxies** (compilation and mocked tests alone do not count when the real CLI/API/UI can run locally); syncs user-facing `docs/feature-map.md` contracts on intentional UX changes while banning expectation weakening on regressions; diff-scoped code & prose cleanup via [anti-slop.md](skills/verify-work/references/anti-slop.md).
 3. **[`review-code`](skills/review-code/SKILL.md)** (`stage: verify` · `scope: core`)
    - **Core Guardrails**: Strictly read-only; **"a finding nobody proved is just an opinion"** (requires non-destructive repro output or exact `file:line` trace); covers behavioral/security bugs and Ousterhout deep-module checks via [review-lenses.md](skills/review-code/references/review-lenses.md); anti-sycophancy Mode B for external PR review triage.
 4. **[`ship-pr`](skills/ship-pr/SKILL.md)** (`stage: ship` · `scope: core`)
@@ -118,7 +118,7 @@ flowchart LR
 8. **[`trace-code`](skills/trace-code/SKILL.md)** (`stage: plan` · `scope: extra`)
    - **Core Guardrails**: Strictly read-only; every hop cites a verified `file:line` (unresolved dynamic hops marked `UNTRACED`); pairs runtime tracing with `git log -S/-L` archaeology; strict negative boundary protects casual single-file Q&A.
 9. **[`sync-rules`](skills/sync-rules/SKILL.md)** (`stage: tune` · `scope: extra`)
-   - **Core Guardrails**: **Structure First, Prose Last**; hard `≤ 100`-line cap on `AGENTS.md`; zero `ls`/`tree` dumps; every documented command verified `exit 0`; captures Real-Surface Smoke Recipes for `verify-work` and session Repo Landmines; keeps `CLAUDE.md` as a thin `@AGENTS.md` pointer.
+   - **Core Guardrails**: **Structure First, Prose Last** (4-tier enforcement ladder + prove & retire); hard `≤ 100`-line cap on `AGENTS.md`; zero `ls`/`tree` dumps; every documented command verified `exit 0`; captures Real-Surface Smoke Recipes (and auto-generates/refreshes user-centric `docs/feature-map.md` for multi-surface apps) plus session Repo Landmines; keeps `CLAUDE.md` as a thin `@AGENTS.md` pointer.
 
 ---
 
