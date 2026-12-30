@@ -1,0 +1,16 @@
+{
+  "name": "dstack",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Minimal, layered, self-evolving agent skill stack.",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test tests/validate.test.mjs",
+    "dev:link": "node scripts/dev-link.mjs"
+  }
+}

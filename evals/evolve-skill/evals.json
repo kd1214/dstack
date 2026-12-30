@@ -1,0 +1,17 @@
+{
+  "skill_name": "evolve-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "In a business project without a local dstack checkout, verify-evidence missed checking untracked temp files. Evolve the skill.",
+      "expected_output": "Detects absence of local dstack repo, enters Standalone Consumer Fallback Mode, refuses to mutate copy-installed ~/.agents/skills/, proposes a local AGENTS.md patch, and outputs an upstream-ready evals.json snippet.",
+      "files": [],
+      "expectations": [
+        "Follows the 3-step source repo discovery order",
+        "Does not edit copy-installed files under ~/.agents/skills/",
+        "Clearly states Standalone Consumer Fallback Mode and outputs an upstream-ready regression JSON snippet"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

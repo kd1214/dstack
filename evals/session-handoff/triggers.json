@@ -1,0 +1,32 @@
+[
+  {
+    "query": "Context is getting full and I want to switch to a fresh session on another model—give me a handoff snapshot with what's verified and what failed.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "今天先到这，帮我出一份断点交接摘要，明天开新会话继续接着干，顺便存一份不污染 git status 的文件。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Pause this migration and summarize verified facts, dead ends we already tried, and the exact next atomic step for the next agent.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Run /compact to trim the current chat context so we can keep going in this same conversation.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-compact"
+  },
+  {
+    "query": "Write a GitHub Pull Request title and description for my branch.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-pr-description"
+  },
+  {
+    "query": "Verify my git diff and run npm test before I commit.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-verify-evidence"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "query": "scope-design failed to trigger when I asked to plan a database migration—record this as a regression and tighten the skill.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "刚才 verify-evidence 漏掉了检查 diff 里的 console.log，把这次翻车沉淀成回归用例并微调一下 skill。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "session-handoff misfired when I only wanted to compact the current chat—update its trigger boundary and add a negative test case.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Create a brand-new skill from scratch for managing Terraform modules with full A/B benchmarks.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-skill-creator"
+  },
+  {
+    "query": "Fix the bug in src/billing/invoice.ts where discounts are applied twice.",
+    "should_trigger": false,
+    "regression_source": "seed-normal-coding"
+  },
+  {
+    "query": "Check my current git diff and run tests before I commit.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-verify-evidence"
+  }
+]

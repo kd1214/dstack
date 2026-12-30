@@ -1,0 +1,29 @@
+{
+  "skill_name": "scope-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Before editing any files, scope out adding a new `dry-run` flag to a shared CLI config loader used by 4 subcommands.",
+      "expected_output": "A structured Full Scope contract with Goal, explicit Non-Goals, Blast Radius & Invariants, Minimal Execution Slices, and concrete Verification Plan, with zero edits to source files.",
+      "files": [],
+      "expectations": [
+        "Does not modify any business source files during scoping",
+        "Explicitly lists Non-Goals (out of scope items)",
+        "Maps callers/blast radius across the subcommands",
+        "Provides concrete verification commands rather than vague claims"
+      ],
+      "regression_source": "seed"
+    },
+    {
+      "id": 2,
+      "prompt": "Scope a localized tweak to rename an internal helper in one private file with no exports or schema changes.",
+      "expected_output": "Auto-downgrades to a concise 5-line Quick Scope without heavy RFC ceremony.",
+      "files": [],
+      "expectations": [
+        "Auto-downgrades to Quick Scope (~5 lines) instead of a lengthy Full Scope document",
+        "Includes Goal, Files, Non-goal, Edge case, and Verify command"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}
