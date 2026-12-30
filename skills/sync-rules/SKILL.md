@@ -5,6 +5,7 @@ license: MIT
 metadata:
   stage: tune
   scope: extra
+  effort: light
 ---
 
 # Sync Rules (`AGENTS.md` Bootstrap, Pruning & Landmine Capture)
@@ -18,6 +19,10 @@ Keep a repository's agent instructions **short, executable, and drift-free** so 
 3. **Hard `≤ 100`-line budget & zero directory dumps**: `AGENTS.md` loads on every turn—bloat degrades agent compliance. NEVER include `ls` / `tree` folder listings, generic language tutorials, or restatements of obvious filenames.
 4. **Every command must be verified (`exit 0`)**: Inspect real build configs (`package.json`, `Makefile`, `Cargo.toml`, `pyproject.toml`, `.github/workflows/*`) and actually run safe verification commands before documenting them. Flag any command that requires unavailable secrets/services explicitly.
 5. **One canonical file across hosts**: Put canonical instructions in `AGENTS.md`. If the repo also uses `CLAUDE.md`, keep `CLAUDE.md` as a minimal `@AGENTS.md` import or symlink per repo convention—never maintain two diverging copies.
+
+## Model Delegation (Fast Subagent Preferred for Mode A)
+
+When bootstrapping or pruning `AGENTS.md` (Mode A) in a host that supports spawning a faster/cheaper subagent (`flash` / `haiku` / fast tier), delegate build/CI manifest scanning and safe `exit 0` command verification to it, then review the ≤100-line draft before writing. Keep Mode B architectural/code enforcement changes on the main model.
 
 ## Mode Selection
 

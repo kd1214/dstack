@@ -15,7 +15,7 @@ Build an **exact, citation-backed map of how an unfamiliar flow executes and why
 
 1. **Strictly read-only**: Do NOT edit, format, or create files in the repository.
 2. **No unverified hops**: Every step in the trace must cite an actually-read `file:line` and symbol. If dynamic dispatch, reflection, external RPC, or missing config hides the next hop, label it **`UNTRACED (<exact reason>)`**—never bridge gaps by guessing from naming conventions.
-3. **Guard the context window**: On large codebases in subagent-capable hosts, delegate broad cross-directory grep sweeps to a read-only research subagent and return only verified `file:line` hops to the main conversation.
+3. **Guard the context window**: On large codebases in subagent-capable hosts, delegate broad cross-directory grep sweeps to a faster/cheaper read-only research subagent (`flash` / `haiku` / fast tier) and return only verified `file:line` hops for final synthesis in the main conversation.
 
 ## Workflow
 

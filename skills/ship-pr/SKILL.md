@@ -5,6 +5,7 @@ license: MIT
 metadata:
   stage: ship
   scope: core
+  effort: light
 ---
 
 # Ship PR (Safe Commits & High-Signal Delivery)
@@ -18,6 +19,10 @@ Package verified work into **clean atomic commits and a cold-reviewer-friendly P
 3. **Block secrets & residue**: Refuse to stage `.env*`, credentials, tokens, build outputs, editor swap files, or temporary debug fixtures.
 4. **Protect hooks & remote history**: NEVER pass `--no-verify` or run `git reset --hard`. NEVER run `git push --force`; only use `--force-with-lease` on a feature branch when the user explicitly requests rewriting branch history.
 5. **Confirm remote side effects**: Unless the user's prompt already explicitly told you to push and open/update the PR, show the commit plan + PR draft and confirm before executing `git push` or `gh pr create` / `gh pr edit`.
+
+## Model Delegation (Fast Subagent Preferred)
+
+When the host supports spawning a faster/cheaper subagent (e.g., `flash` / `haiku` / fast tier) with workspace access, delegate `git status`/`git diff` auditing, atomic commit slicing, and PR body drafting to it—passing in any verification commands/outputs already observed in the main thread—while keeping user confirmation and remote push guardrails enforced. Otherwise run inline on the current model.
 
 ## Workflow
 
