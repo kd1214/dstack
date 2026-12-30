@@ -10,17 +10,19 @@
 
 ## 1. Quick Map: Where Are You Stuck?
 
-| Situation / Pain Point | Skill | Scope | Typical Trigger Timing |
-| :--- | :--- | :--- | :--- |
-| Product goal is clear, worried the agent will rush into edits, pick a bad state shape, or miss callers | `plan-change` | `core` | Before editing multi-file features, state machines, or refactors |
-| Torn between 2–3 libraries or architectures and tired of hallucinated pros/cons tables | `try-prototype` | `extra` | Before `plan-change`, when options need runnable `/tmp` benchmarks |
-| Jumping into an unfamiliar multi-layer codebase or a suspicious legacy workaround | `trace-code` | `extra` | Tracing runtime `file:line` chains + `git log -S/-L` history |
-| Worried the agent will claim "done" from mocked tests alone or leave AI slop in the diff | `verify-work` | `core` | Right after coding/debugging, before committing or opening a PR |
-| Need a strict read-only audit of a PR/branch/repo—or need to sanity-check external PR comments | `review-code` | `core` | Reviewing a teammate/agent PR, auditing a repo, or triaging PR feedback |
-| Ready to commit and open a PR without blind `git add .`, leaked `.env` files, or fluffy PR text | `ship-pr` | `core` | Packaging verified edits into atomic commits and a high-signal PR |
-| Context window is hitting 85%, switching models/tools, or stopping for the day | `write-handoff` | `core` | Handing off verified facts, dead ends, and the next atomic step |
-| An installed skill misfired, undertriggered, or let an agent cut corners | `tune-skill` | `core` | Turning real failures into JSON regression cases + surgical patches |
-| Project lacks `AGENTS.md` (or `CLAUDE.md` bloated to 300+ lines of stale directory trees) | `sync-rules` | `extra` | Day-1 repo bootstrap, pruning bloat, or recording a repo landmine |
+| Situation / Pain Point | Skill | Scope | Trigger Mode | How to Trigger (Auto vs. Manual `/skill`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Product goal is clear, worried the agent will rush into edits, pick a bad state shape, or miss callers | `plan-change` | `core` | **Auto** *(or `/plan-change`)* | Auto-triggers on prompts like *"Before editing files, plan this refactor/migration/multi-file feature"* |
+| Torn between 2–3 libraries or architectures and tired of hallucinated pros/cons tables | `try-prototype` | `extra` | **Manual preferred** (`/try-prototype`) | Run `/try-prototype` (or explicitly ask to benchmark throwaway prototypes in `/tmp` without touching repo files) |
+| Jumping into an unfamiliar multi-layer codebase or a suspicious legacy workaround | `trace-code` | `extra` | **Manual preferred** (`/trace-code`) | Run `/trace-code` (or ask to trace cross-file `file:line` call chains + `git log -S` archaeology; kept strict to avoid firing on simple Q&A) |
+| Worried the agent will claim "done" from mocked tests alone or leave AI slop in the diff | `verify-work` | `core` | **Semi-auto** *(recommend `/verify-work`)* | Auto-triggers when asked to *"verify my changes / prove it works / strip slop before commit"*; invoke `/verify-work` explicitly so the agent never skips it after coding |
+| Need a strict read-only audit of a PR/branch/repo—or need to sanity-check external PR comments | `review-code` | `core` | **Auto** *(or `/review-code`)* | Auto-triggers on *"Review PR #X / branch / repo"* or *"Check whether these reviewer comments are actually valid"* |
+| Ready to commit and open a PR without blind `git add .`, leaked `.env` files, or fluffy PR text | `ship-pr` | `core` | **Semi-auto** *(recommend `/ship-pr`)* | Auto-triggers on *"split atomic commits and open/update a PR"*; invoke `/ship-pr` explicitly if you want PR shaping + staging guardrails instead of a bare `git commit` |
+| Context window is hitting 85%, switching models/tools, or stopping for the day | `write-handoff` | `core` | **Auto** *(or `/write-handoff`)* | Auto-triggers on *"context is full / switching sessions / write a handoff snapshot"* (will not fire on `/compact`) |
+| An installed skill misfired, undertriggered, or let an agent cut corners | `tune-skill` | `core` | **Auto** *(or `/tune-skill`)* | Auto-triggers on *"<skill> missed a trigger / misfired / failed to catch X—record regression and tune it"* |
+| Project lacks `AGENTS.md` (or `CLAUDE.md` bloated to 300+ lines of stale directory trees) | `sync-rules` | `extra` | **Auto** *(or `/sync-rules`)* | Auto-triggers on *"bootstrap/prune AGENTS.md or CLAUDE.md"* or *"record this repo landmine"* |
+
+> **How Auto-Triggering Works**: Under the `agentskills.io` standard, every installed skill injects only its `name` + `description` into the agent's system prompt. When your natural-language prompt semantically matches a skill's `Use when ...` clause (and avoids `Do NOT use ...`), the agent loads that `SKILL.md` automatically. Because LLMs occasionally undertrigger on short commands (e.g., *"done, commit it"*), **all 9 skills also support explicit manual invocation via `/<skill-name>`** (unique 3-letter prefixes: `/pla`, `/try`, `/tra`, `/ver`, `/rev`, `/shi`, `/wri`, `/tun`, `/syn`).
 
 ---
 
@@ -170,6 +172,9 @@ npx skills add mattpocock/skills -g --skill diagnosing-bugs
 
 # Drafting brand-new skills & L2 A/B benchmarking / description optimization
 npx skills add anthropics/skills -g --skill skill-creator
+
+# Optional zero-dependency pstack utilities (standalone prose de-slop & general-chat intent restatement)
+npx skills add backnotprop/pstack -g --skill unslop --skill in-your-own-words
 ```
 
 > **Conflict Avoidance Notes**:

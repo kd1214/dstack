@@ -13,3 +13,4 @@ Use these two lenses to hunt high-impact defects while ignoring cosmetic bikeshe
 - [ ] **Split State Ownership**: Are two fields, caches, or booleans tracking the same underlying lifecycle manually instead of deriving from one owner or an explicit state union?
 - [ ] **Temporal Coupling**: Must callers remember to invoke `init()` before `run()` or mutate arguments in a secret order that the type signature does not enforce?
 - [ ] **Repeated Patch Smell**: Is this the 3rd special-case `if` flag bolted onto a leaky boundary that needs a clean interface instead?
+- [ ] **Lint / Type Suppressions Hiding Bugs**: Were `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `# noqa`, or `#[allow(...)]` added to silence a real type mismatch or broken invariant instead of fixing the underlying code?

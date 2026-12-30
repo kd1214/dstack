@@ -8,19 +8,21 @@
 
 ---
 
-## 一、场景速查：你现在卡在哪？
+## 一、场景速查：你现在卡在哪？（含自动 vs 手动触发说明）
 
-| 当前痛点 / 研发处境 | 使用 Skill | 范围 | 典型触发时机 |
-| :--- | :--- | :--- | :--- |
-| 目标清楚，怕 Agent 上来就乱改文件、选错状态结构或漏算下游影响面 | `plan-change` | `core` | 动手改多文件特性、状态机、迁移或重构前 |
-| 2~3 个技术方案/库拿不准，烦透了 AI 纸上谈兵列优缺点空话表格 | `try-prototype` | `extra` | `plan-change` 之前，需要在 `/tmp` 写抛弃式代码跑实测数据时 |
-| 刚接手陌生复杂模块，或准备删改一段看不懂的历史诡异兜底代码 | `trace-code` | `extra` | 追跨层真实 `file:line` 调用链 + `git log -S/-L` 历史溯源时 |
-| 怕 Agent 靠“编译过了/Mock 单测绿了”就宣称完工，或留下 AI 废话代码 | `verify-work` | `core` | 写完代码或修完 Bug 后、提交或发 PR 前的完工自验 |
-| 需要只读挑刺审查某个 PR/分支/仓库，或核实别人的 PR 评论对不对 | `review-code` | `core` | Review 他人/子 Agent 代码，或评估外部 Review 意见真伪时 |
-| 代码已验过，想安全切分原子 Commit 并生成不带废话的高信噪比 PR | `ship-pr` | `core` | 提交代码（防 `git add .` 误带脏文件）并创建/更新 PR 时 |
-| 上下文快满（85%+）、准备切模型/切工具、或今天下班明天接着干 | `write-handoff` | `core` | 生成区分已验证事实与死胡同的跨会话冷启动交接单时 |
-| 某个已装 skill 漏触发、误触发，或没拦住 Agent 偷懒犯错 | `tune-skill` | `core` | 真实翻车后先补 JSON 回归用例，再做结构化/外科手术微调时 |
-| 新项目没 `AGENTS.md`，或存量 `CLAUDE.md` 膨胀成三百行过期目录树 | `sync-rules` | `extra` | 初始化/瘦身 `≤100` 行项目规则、提取冒烟配方或记录踩坑雷区时 |
+| 当前痛点 / 研发处境 | 使用 Skill | 范围 | 触发方式 | 如何触发（自动触发条件 vs 手动 `/skill`） |
+| :--- | :--- | :--- | :--- | :--- |
+| 目标清楚，怕 Agent 上来就乱改文件、选错状态结构或漏算下游影响面 | `plan-change` | `core` | **自动为主** *(或 `/plan-change`)* | 说“先别改代码，规划/设计下这个多文件改动/重构/迁移”时自动命中 |
+| 2~3 个技术方案/库拿不准，烦透了 AI 纸上谈兵列优缺点空话表格 | `try-prototype` | `extra` | **建议手动** (`/try-prototype`) | 敲 `/try-prototype`（或明确说“不改源码，在 `/tmp` 写原型实测对比 A 和 B”才自动触发；泛泛问“哪个库好”默认只口头答） |
+| 刚接手陌生复杂模块，或准备删改一段看不懂的历史诡异兜底代码 | `trace-code` | `extra` | **建议手动** (`/trace-code`) | 敲 `/trace-code`（或明确要求“追跨文件 `file:line` 调用链 + `git log -S` 考古”；刻意收紧以防干扰日常简单代码问答） |
+| 怕 Agent 靠“编译过了/Mock 单测绿了”就宣称完工，或留下 AI 废话代码 | `verify-work` | `core` | **半自动** *(关键节点建议 `/verify-work`)* | 说“完工验收/实测证明能跑/清理 diff 糟粕”时自动命中；但单靠“写完 X 功能”模型容易跳过，提交前显式敲 `/verify-work` 最稳 |
+| 需要只读挑刺审查某个 PR/分支/仓库，或核实别人的 PR 评论对不对 | `review-code` | `core` | **自动为主** *(或 `/review-code`)* | 说“帮我 review 下这个 PR/分支/仓库代码”或“核实下 PR 上这几条评审意见对不对”时自动命中 |
+| 代码已验过，想安全切分原子 Commit 并生成不带废话的高信噪比 PR | `ship-pr` | `core` | **半自动** *(发 PR 建议 `/ship-pr`)* | 说“切分原子 commit 并创建/更新 PR”时自动命中；若只说“提交并推送”模型常直接裸跑 `git commit`，想走护栏与 PR 模板时敲 `/ship-pr` |
+| 上下文快满（85%+）、准备切模型/切工具、或今天下班明天接着干 | `write-handoff` | `core` | **自动为主** *(或 `/write-handoff`)* | 说“上下文快满了/切换会话/今天先到这，写一份断点交接单”时自动命中（压缩当前对话 `/compact` 不会误触） |
+| 某个已装 skill 漏触发、误触发，或没拦住 Agent 偷懒犯错 | `tune-skill` | `core` | **自动为主** *(或 `/tune-skill`)* | 说“刚才某个 skill 漏触发/误触发/没拦住问题，补回归用例微调一下”时自动命中 |
+| 新项目没 `AGENTS.md`，或存量 `CLAUDE.md` 膨胀成三百行过期目录树 | `sync-rules` | `extra` | **自动为主** *(或 `/sync-rules`)* | 说“初始化/精简/同步 `AGENTS.md` 或 `CLAUDE.md`”或“把这个仓库的坑沉淀进规则”时自动命中 |
+
+> **自动触发的底层原理**：遵循 `agentskills.io` 规范，已安装的每个技能只把 `name` + `description` 注入系统提示词。当你的自然语言意图命中某技能的 `Use when ...` 条件（且未落入 `Do NOT use ...` 排除边界）时，Agent 会**自动读取该 `SKILL.md` 并按流程执行**；由于大模型在简短指令（如“干完了，提交吧”）上容易漏触发，**全部 9 个技能均支持随时通过 `/<技能名>` 手动精准点名**（9 个互不重复的 3 字母前缀：`/pla`、`/try`、`/tra`、`/ver`、`/rev`、`/shi`、`/wri`、`/tun`、`/syn`）。
 
 ---
 
@@ -170,6 +172,9 @@ npx skills add mattpocock/skills -g --skill diagnosing-bugs
 
 # 从零创建新 Skill 与 L2 深度 A/B 盲测/描述寻优
 npx skills add anthropics/skills -g --skill skill-creator
+
+# 可选：pstack 零依赖轻量单品（用于纯非代码文章/RFC 去 AI 腔，或泛对话意图复述对齐）
+npx skills add backnotprop/pstack -g --skill unslop --skill in-your-own-words
 ```
 
 > **防冲突提示**：

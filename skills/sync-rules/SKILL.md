@@ -13,16 +13,17 @@ Keep a repository's agent instructions **short, executable, and drift-free** so 
 
 ## Iron Laws
 
-1. **Structure first, prose last**: Before writing a rule into `AGENTS.md`, ask: *Can a linter rule, compiler/type check, test assertion, or package script enforce this automatically?* Only encode in prose what code and tooling cannot catch.
-2. **Hard `≤ 100`-line budget & zero directory dumps**: `AGENTS.md` loads on every turn—bloat degrades agent compliance. NEVER include `ls` / `tree` folder listings, generic language tutorials, or restatements of obvious filenames.
-3. **Every command must be verified (`exit 0`)**: Inspect real build configs (`package.json`, `Makefile`, `Cargo.toml`, `pyproject.toml`, `.github/workflows/*`) and actually run safe verification commands before documenting them. Flag any command that requires unavailable secrets/services explicitly.
-4. **One canonical file across hosts**: Put canonical instructions in `AGENTS.md`. If the repo also uses `CLAUDE.md`, keep `CLAUDE.md` as a minimal `@AGENTS.md` import or symlink per repo convention—never maintain two diverging copies.
+1. **Structure first, prose last (4-Tier Enforcement Ladder)**: Fix recurring mistakes at the highest practical layer—**Architectural elimination** (single state owner, hide internals so bad imports fail) > **Type system / Lint / CI gate** > **Automated behavior test** > **Prose rule in `AGENTS.md` (last resort)**.
+2. **Prove & retire rules**: When encoding a mistake structurally, prove the new check rejects a minimal copy of the past mistake while valid code passes. If an existing `AGENTS.md` rule gets violated again, escalate it to a structural tier—and **delete the prose rule** once the mistake becomes structurally impossible.
+3. **Hard `≤ 100`-line budget & zero directory dumps**: `AGENTS.md` loads on every turn—bloat degrades agent compliance. NEVER include `ls` / `tree` folder listings, generic language tutorials, or restatements of obvious filenames.
+4. **Every command must be verified (`exit 0`)**: Inspect real build configs (`package.json`, `Makefile`, `Cargo.toml`, `pyproject.toml`, `.github/workflows/*`) and actually run safe verification commands before documenting them. Flag any command that requires unavailable secrets/services explicitly.
+5. **One canonical file across hosts**: Put canonical instructions in `AGENTS.md`. If the repo also uses `CLAUDE.md`, keep `CLAUDE.md` as a minimal `@AGENTS.md` import or symlink per repo convention—never maintain two diverging copies.
 
 ## Mode Selection
 
 ### Mode A: Bootstrap or Prune `AGENTS.md`
 1. Audit existing `AGENTS.md` / `CLAUDE.md` (if any), build/test manifests, and CI workflows.
-2. Delete stale commands, dead file paths, directory-tree dumps, and generic filler.
+2. Delete stale commands, dead file paths, directory-tree dumps, generic filler, and prose rules already enforced by types, lints, or tests.
 3. Write or update `AGENTS.md` (`≤ 100` lines) around 4 high-leverage sections:
    - **Verified Commands**: Exact install, typecheck, lint, single-test, and full-test commands.
    - **Real-Surface Smoke Recipe**: Exact local command(s) `verify-work` can run to exercise the real CLI, server endpoint, or UI artifact beyond mocked tests.
@@ -32,5 +33,6 @@ Keep a repository's agent instructions **short, executable, and drift-free** so 
 
 ### Mode B: Capture a Session Landmine (`Correct & Reflect`)
 Use right after a repo-specific quirk caused a mistake or wasted time in the current session:
-1. Check whether a test, script, or lint check can block the mistake structurally first.
-2. If a concise project instruction is still warranted, add 1–2 concrete lines under **Repo Landmines** (pruning obsolete lines if near the 100-line cap) and present the diff.
+1. Walk the **4-Tier Enforcement Ladder** from top to bottom—if a structural boundary, lint rule, type constraint, or test can block the mistake, implement and prove it against the past failure instead of adding prose.
+2. If an already-documented `AGENTS.md` rule was ignored, escalate it structurally and delete the obsolete prose line once enforced.
+3. Only when tooling cannot catch the pitfall, add 1–2 concrete lines under **Repo Landmines** (pruning obsolete lines to stay `≤ 100` lines) and present `git diff`.

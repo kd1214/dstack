@@ -32,7 +32,8 @@ Branch strictly based on discovery:
    - Trigger issue → append `{"query": "<realistic sanitized prompt>", "should_trigger": true|false, "regression_source": "<YYYY-MM-DD-short-slug>"}` to `<repo>/evals/<target>/triggers.json`.
    - Behavior issue → append a new eval entry with unique integer `id`, `prompt`, `expected_output`, `files`, concrete `expectations`, and `regression_source` to `<repo>/evals/<target>/evals.json`.
 3. **Encode in structure first, prose second (Green)**:
-   - **Structure first**: If this mistake can be prevented deterministically by `<repo>/scripts/validate.mjs`, a unit test in `<repo>/tests/`, a bundled helper script, or an explicit output template field, encode it structurally instead of adding weak prose warnings.
+   - **4-Tier Enforcement Ladder**: Fix at the highest practical layer—**Structural/topology constraint** > **Static gate (`<repo>/scripts/validate.mjs`) + negative unit test (`<repo>/tests/`)** > **Deterministic helper script or template field** > **Prose instruction in `SKILL.md` (last resort)**.
+   - **Prove & retire**: When adding a validator check or test, prove it rejects a fixture of the past mistake while valid skills pass. If a `SKILL.md` prose rule was already present and got ignored again, escalate it structurally and delete redundant prose once enforced.
    - **Surgical prose patch**: For judgment rules, tighten `description` boundaries (`Use when` / `Do NOT use`) or sharpen ambiguous workflow steps without bloating line count. Move detailed checklists to `references/` before `SKILL.md` approaches 300 lines.
    - **Flat YAML compliance**: Keep `description` as a single-line double-quoted string (`"..."`), using single quotes `'...'` instead of escaped `\"`, and no `|`/`>` block scalars or `<`/`>` angle brackets.
 4. **Run L0 gates & review**:
