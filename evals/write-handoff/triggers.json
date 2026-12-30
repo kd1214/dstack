@@ -1,0 +1,32 @@
+[
+  {
+    "query": "Context is getting full and I want to switch to a fresh session on another model—write a handoff snapshot with verified facts, dead ends, and the next step.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "今天先到这，帮我写一份断点交接单，明天开新会话接着干，顺便落盘存一份但不污染 git status。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Pause this migration and write a handoff separating verified facts, key decisions, failed attempts, and the exact next atomic command.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Run /compact to trim the current chat context so we can keep going in this same conversation.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-compact"
+  },
+  {
+    "query": "Stage my verified changes into clean atomic commits and open a GitHub PR with gh.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-ship-pr"
+  },
+  {
+    "query": "Verify my git diff and run the test suite before I claim the task is done.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-verify-work"
+  }
+]

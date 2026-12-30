@@ -1,0 +1,29 @@
+{
+  "skill_name": "plan-change",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Before editing any files, plan adding retry-with-backoff state handling to a shared webhook dispatcher used by 4 subcommands that currently tracks `isSending`, `isFailed`, and `isRetrying` booleans.",
+      "expected_output": "A read-only Full Plan comparing at least 2 concrete type/state shapes, replacing boolean soup with an explicit discriminated state union, checking Chesterton's Fence / blast radius across callers, and ordering risk-first slices with concrete verification commands.",
+      "files": [],
+      "expectations": [
+        "Does not modify any working-tree business source files during planning",
+        "Sketches at least 2 concrete type or interface shapes and replaces boolean-flag soup with explicit state modeling",
+        "Maps callers, blast radius, and explicit Non-Goals",
+        "Lists concrete test and real-surface verification commands"
+      ],
+      "regression_source": "seed"
+    },
+    {
+      "id": 2,
+      "prompt": "Plan a localized tweak to rename an internal helper in one private file with no exports or schema changes.",
+      "expected_output": "Auto-downgrades to a concise 5-line Quick Plan without heavy RFC ceremony.",
+      "files": [],
+      "expectations": [
+        "Auto-downgrades to Quick Plan (~5 lines) instead of a lengthy Full Plan document",
+        "Includes Goal, Files, Non-goal, Edge case, and Verify command"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

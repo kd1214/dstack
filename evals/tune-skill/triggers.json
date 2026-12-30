@@ -1,0 +1,32 @@
+[
+  {
+    "query": "plan-change failed to trigger when I asked to plan a database migration—record this as a regression case and tune the skill.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "刚才 verify-work 漏掉了检查真实 CLI 入口，把这次翻车先写成回归用例，再微调一下 skill 或校验脚本。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "write-handoff misfired when I only wanted to compact the current chat—tighten its trigger boundary and add a negative test case.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Create a brand-new skill from scratch for managing Terraform modules with full A/B benchmarks.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-skill-creator"
+  },
+  {
+    "query": "Bootstrap a concise AGENTS.md for this Go repository with verified build and test commands.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-sync-rules"
+  },
+  {
+    "query": "Fix the bug in src/billing/invoice.ts where discounts are applied twice.",
+    "should_trigger": false,
+    "regression_source": "seed-normal-coding"
+  }
+]

@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 export const DEFAULT_ROOT = path.resolve(path.dirname(__filename), "..");
 
-const VALID_LAYERS = new Set(["frame", "build", "verify", "flow", "meta"]);
-const VALID_TIERS = new Set(["core", "extended", "domain"]);
+const VALID_STAGES = new Set(["plan", "build", "verify", "ship", "tune"]);
+const VALID_SCOPES = new Set(["core", "extra", "stack"]);
 const ALLOWED_TOP_KEYS = new Set([
   "name",
   "description",
@@ -158,7 +158,12 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
 
   function parseSkillFile(filePath) {
     const fileRel = rel(filePath);
-    const raw = fs.readFileSync(filePath, "utf8").replace(/\r\n/g, "\n");
+    const rawContent = fs.readFileSync(filePath, "utf8");
+    if (rawContent.charCodeAt(0) === 0xfeff) {
+      err(`${fileRel}: UTF-8 BOM is forbidden; save file as plain UTF-8`);
+      return null;
+    }
+    const raw = rawContent.replace(/\r\n/g, "\n");
     const lines = raw.split("\n");
     if (lines[0] !== "---") {
       err(`${fileRel}: missing opening YAML frontmatter delimiter "---"`);
@@ -225,6 +230,14 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
           continue;
         }
         seenMetaKeys.add(mKey);
+        if (mKey === "layer") {
+          err(`${fileRel}: legacy key "metadata.layer" is unsupported; use "metadata.stage"`);
+          continue;
+        }
+        if (mKey === "tier") {
+          err(`${fileRel}: legacy key "metadata.tier" is unsupported; use "metadata.scope"`);
+          continue;
+        }
         fm.metadata[mKey] = unquoteScalar(mRest, fileRel, `metadata.${mKey}`, false);
       } else {
         err(`${fileRel}: forbidden indentation (${indent} spaces) at frontmatter line ${i + 2}`);
@@ -311,7 +324,7 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
     for (const [name, info] of skillsMap.entries()) {
       const dir = path.join(evalsRoot, name);
       const hasDir = evalDirs.has(name);
-      if (info.tier === "core" && !hasDir) {
+      if (info.scope === "core" && !hasDir) {
         err(`evals/${name}: missing required eval directory for core skill`);
         continue;
       }
@@ -319,7 +332,7 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
 
       const triggersPath = path.join(dir, "triggers.json");
       if (!fs.existsSync(triggersPath)) {
-        if (info.tier === "core") err(`evals/${name}/triggers.json: missing required file for core skill`);
+        if (info.scope === "core") err(`evals/${name}/triggers.json: missing required file for core skill`);
       } else {
         try {
           const data = JSON.parse(fs.readFileSync(triggersPath, "utf8"));
@@ -345,8 +358,8 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
                 err(`evals/${name}/triggers.json[${idx}]: "regression_source" must be a string if present`);
               }
             });
-            if (info.tier === "core" && (pos < 2 || neg < 2)) {
-              err(`evals/${name}/triggers.json: core skill requires >=2 positive and >=2 negative triggers (got +${pos}/-${neg})`);
+            if (pos < 2 || neg < 2) {
+              err(`evals/${name}/triggers.json: requires >=2 positive and >=2 negative triggers (got +${pos}/-${neg})`);
             }
           }
         } catch (e) {
@@ -356,7 +369,7 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
 
       const evalsPath = path.join(dir, "evals.json");
       if (!fs.existsSync(evalsPath)) {
-        if (info.tier === "core") err(`evals/${name}/evals.json: missing required file for core skill`);
+        if (info.scope === "core") err(`evals/${name}/evals.json: missing required file for core skill`);
       } else {
         try {
           const data = JSON.parse(fs.readFileSync(evalsPath, "utf8"));
@@ -464,13 +477,13 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
-    const headerRe = /^\|\s*Skill\s*\|\s*Layer\s*\|\s*Tier\s*\|\s*[^|]*[^\s|][^|]*\|$/;
+    const headerRe = /^\|\s*Skill\s*\|\s*Stage\s*\|\s*Scope\s*\|\s*[^|]*[^\s|][^|]*\|$/;
     const sepRe = /^\|\s*:?-+:?\s*\|\s*:?-+:?\s*\|\s*:?-+:?\s*\|\s*:?-+:?\s*\|$/;
     const rowRe = /^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*(?:\\.|[^|])*[^\s|](?:\\.|[^|])*\|$/;
 
     const readmeEntries = new Map();
     if (lines.length < 2 || !headerRe.test(lines[0]) || !sepRe.test(lines[1])) {
-      err(`${fileName}: catalog block must start with a 4-column Markdown table header and separator`);
+      err(`${fileName}: catalog block must start with a 4-column Markdown table header (| Skill | Stage | Scope | ... |) and separator`);
     } else {
       for (const line of lines.slice(2)) {
         const m = line.match(rowRe);
@@ -478,11 +491,11 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
           err(`${fileName}: malformed catalog row "${line}"`);
           continue;
         }
-        const [, name, layer, tier] = m;
+        const [, name, stage, scope] = m;
         if (readmeEntries.has(name)) {
           err(`${fileName}: duplicate catalog row for "${name}"`);
         }
-        readmeEntries.set(name, { layer, tier });
+        readmeEntries.set(name, { stage, scope });
       }
     }
 
@@ -490,9 +503,9 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
       const entry = readmeEntries.get(name);
       if (!entry) {
         err(`${fileName}: skill "${name}" exists on disk but is missing from catalog table`);
-      } else if (entry.layer !== info.layer || entry.tier !== info.tier) {
+      } else if (entry.stage !== info.stage || entry.scope !== info.scope) {
         err(
-          `${fileName}: catalog drift for "${name}" — README has (${entry.layer}, ${entry.tier}) but SKILL.md has (${info.layer}, ${info.tier})`
+          `${fileName}: catalog drift for "${name}" — README has (${entry.stage}, ${entry.scope}) but SKILL.md has (${info.stage}, ${info.scope})`
         );
       }
     }
@@ -519,26 +532,31 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
     }
   }
 
-  const domainsRoot = path.join(root, "domains");
-  if (fs.existsSync(domainsRoot)) {
-    if (!fs.statSync(domainsRoot).isDirectory()) {
-      err("domains: must be a directory");
+  const legacyDomainsRoot = path.join(root, "domains");
+  if (fs.existsSync(legacyDomainsRoot)) {
+    err("domains/: legacy directory is unsupported; use stacks/<stack>/skills/<stack>-<name>/");
+  }
+
+  const stacksRoot = path.join(root, "stacks");
+  if (fs.existsSync(stacksRoot)) {
+    if (!fs.statSync(stacksRoot).isDirectory()) {
+      err("stacks: must be a directory");
     } else {
       const stackEntries = fs
-        .readdirSync(domainsRoot, { withFileTypes: true })
+        .readdirSync(stacksRoot, { withFileTypes: true })
         .filter((e) => e.name !== ".DS_Store");
       if (stackEntries.length === 0) {
-        err("domains/: empty placeholder directory is forbidden");
+        err("stacks/: empty placeholder directory is forbidden");
       }
       for (const stackEntry of stackEntries) {
         if (!stackEntry.isDirectory()) {
-          err(`domains/${stackEntry.name}: unexpected file in domains/ (expected <stack> directories only)`);
+          err(`stacks/${stackEntry.name}: unexpected file in stacks/ (expected <stack> directories only)`);
           continue;
         }
         if (!KEBAB_RE.test(stackEntry.name)) {
-          err(`domains/${stackEntry.name}: stack directory name must be kebab-case`);
+          err(`stacks/${stackEntry.name}: stack directory name must be kebab-case`);
         }
-        const stackDir = path.join(domainsRoot, stackEntry.name);
+        const stackDir = path.join(stacksRoot, stackEntry.name);
         const subEntries = fs
           .readdirSync(stackDir, { withFileTypes: true })
           .filter((e) => e.name !== ".DS_Store");
@@ -548,36 +566,36 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
             hasSkillsDir = true;
           } else if (sub.name.toLowerCase() === "evals") {
             err(
-              `domains/${stackEntry.name}/${sub.name}: evals directory is forbidden inside domains/; place evals under root evals/<skill-name>/`
+              `stacks/${stackEntry.name}/${sub.name}: evals directory is forbidden inside stacks/; place evals under root evals/<skill-name>/`
             );
           } else {
             err(
-              `domains/${stackEntry.name}/${sub.name}: unexpected entry in domains/${stackEntry.name}/ (expected only skills/ subdirectory)`
+              `stacks/${stackEntry.name}/${sub.name}: unexpected entry in stacks/${stackEntry.name}/ (expected only skills/ subdirectory)`
             );
           }
         }
         if (!hasSkillsDir) {
-          err(`domains/${stackEntry.name}: missing required skills/ subdirectory`);
+          err(`stacks/${stackEntry.name}: missing required skills/ subdirectory`);
           continue;
         }
         const stackSkillsDir = path.join(stackDir, "skills");
-        const domainSkills = fs
+        const stackSkills = fs
           .readdirSync(stackSkillsDir, { withFileTypes: true })
           .filter((e) => e.name !== ".DS_Store");
-        if (domainSkills.length === 0) {
-          err(`domains/${stackEntry.name}/skills: empty placeholder directory is forbidden`);
+        if (stackSkills.length === 0) {
+          err(`stacks/${stackEntry.name}/skills: empty placeholder directory is forbidden`);
           continue;
         }
-        for (const ds of domainSkills) {
-          if (!ds.isDirectory()) {
+        for (const ss of stackSkills) {
+          if (!ss.isDirectory()) {
             err(
-              `domains/${stackEntry.name}/skills/${ds.name}: unexpected file in domains/${stackEntry.name}/skills/ (expected skill directories only)`
+              `stacks/${stackEntry.name}/skills/${ss.name}: unexpected file in stacks/${stackEntry.name}/skills/ (expected skill directories only)`
             );
             continue;
           }
           validateSkillDir(
-            path.join(stackSkillsDir, ds.name),
-            `domains/${stackEntry.name}/skills/${ds.name}`
+            path.join(stackSkillsDir, ss.name),
+            `stacks/${stackEntry.name}/skills/${ss.name}`
           );
         }
       }
@@ -594,7 +612,7 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
     const parts = fileRel.split("/");
     let locationKind = null;
     let dirName = null;
-    let domainStack = null;
+    let stackName = null;
 
     if (parts.length === 3 && parts[0] === "skills" && parts[2] === "SKILL.md") {
       locationKind = "global";
@@ -602,15 +620,15 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
       globalSkillCount++;
     } else if (
       parts.length === 5 &&
-      parts[0] === "domains" &&
+      parts[0] === "stacks" &&
       parts[2] === "skills" &&
       parts[4] === "SKILL.md"
     ) {
-      locationKind = "domain";
-      domainStack = parts[1];
+      locationKind = "stack";
+      stackName = parts[1];
       dirName = parts[3];
     } else {
-      err(`${fileRel}: SKILL.md placed outside allowed paths (skills/<name>/SKILL.md or domains/<stack>/skills/<name>/SKILL.md)`);
+      err(`${fileRel}: SKILL.md placed outside allowed paths (skills/<name>/SKILL.md or stacks/<stack>/skills/<name>/SKILL.md)`);
       continue;
     }
 
@@ -629,28 +647,28 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
       }
     }
 
-    const layer = fm.metadata.layer;
-    const tier = fm.metadata.tier;
-    if (!VALID_LAYERS.has(layer)) {
-      err(`${fileRel}: metadata.layer must be one of [${[...VALID_LAYERS].join(", ")}] (got "${layer ?? ""}")`);
+    const stage = fm.metadata.stage;
+    const scope = fm.metadata.scope;
+    if (!VALID_STAGES.has(stage)) {
+      err(`${fileRel}: metadata.stage must be one of [${[...VALID_STAGES].join(", ")}] (got "${stage ?? ""}")`);
     }
-    if (!VALID_TIERS.has(tier)) {
-      err(`${fileRel}: metadata.tier must be one of [${[...VALID_TIERS].join(", ")}] (got "${tier ?? ""}")`);
+    if (!VALID_SCOPES.has(scope)) {
+      err(`${fileRel}: metadata.scope must be one of [${[...VALID_SCOPES].join(", ")}] (got "${scope ?? ""}")`);
     }
 
     if (locationKind === "global") {
-      if (tier === "domain") {
-        err(`${fileRel}: tier "domain" is forbidden inside skills/; move to domains/<stack>/skills/<stack>-<name>/`);
+      if (scope === "stack") {
+        err(`${fileRel}: scope "stack" is forbidden inside skills/; move to stacks/<stack>/skills/<stack>-<name>/`);
       }
       if (fm.name && !TWO_WORD_RE.test(fm.name)) {
-        err(`${fileRel}: core/extended skill name "${fm.name}" must be two-word kebab-case (<action>-<noun>)`);
+        err(`${fileRel}: core/extra skill name "${fm.name}" must be two-word kebab-case (<verb>-<noun>)`);
       }
-    } else if (locationKind === "domain") {
-      if (tier !== "domain") {
-        err(`${fileRel}: skills inside domains/ must declare metadata.tier: domain`);
+    } else if (locationKind === "stack") {
+      if (scope !== "stack") {
+        err(`${fileRel}: skills inside stacks/ must declare metadata.scope: stack`);
       }
-      if (fm.name && (!fm.name.startsWith(`${domainStack}-`) || fm.name.length <= domainStack.length + 1)) {
-        err(`${fileRel}: domain skill name "${fm.name}" must start with stack prefix "${domainStack}-"`);
+      if (fm.name && (!fm.name.startsWith(`${stackName}-`) || fm.name.length <= stackName.length + 1)) {
+        err(`${fileRel}: stack skill name "${fm.name}" must start with stack prefix "${stackName}-"`);
       }
     }
 
@@ -690,8 +708,8 @@ export function validateRepo(rootDir = DEFAULT_ROOT) {
       if (skillsMap.has(fm.name)) {
         err(`${fileRel}: duplicate skill name "${fm.name}"`);
       }
-      skillsMap.set(fm.name, { layer, tier, locationKind, fileRel });
-      if (tier === "core") coreCount++;
+      skillsMap.set(fm.name, { stage, scope, locationKind, fileRel });
+      if (scope === "core") coreCount++;
     }
   }
 

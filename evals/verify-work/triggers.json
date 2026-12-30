@@ -1,0 +1,32 @@
+[
+  {
+    "query": "I think the bugfix is complete—verify my work on the real CLI surface and test suite, audit my git diff, and strip any AI slop before I commit.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "代码刚改完，帮我做完工自验：除了跑单测还要实测真实入口，顺便清掉 diff 里的废话注释和 AI 腔。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "I just finished fixing the race condition with diagnosing-bugs; verify everything works for real before claiming it's done.",
+    "should_trigger": true,
+    "regression_source": "seed-seam-diagnosing-bugs"
+  },
+  {
+    "query": "Do a read-only code review of teammate's PR #42 and tell me if there are any real bugs—do not edit any files.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-review-code"
+  },
+  {
+    "query": "Before we start coding the new caching layer, plan the change shapes, blast radius, and vertical slices.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-plan-change"
+  },
+  {
+    "query": "I'm closing my laptop for the night—write a handoff snapshot so I can pick this up in a fresh session tomorrow.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-write-handoff"
+  }
+]

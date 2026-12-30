@@ -1,0 +1,32 @@
+[
+  {
+    "query": "Review PR #18 on branch feat/webhook-retry—only report bugs you can prove with a real trace or repro, and do not touch any files.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "帮我 review 下这个仓库的代码，重点挑真实逻辑缺陷、数据丢失风险和结构隐患，别凑格式命名类的废话。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "A reviewer on my PR left 4 comments claiming our retry loop leaks connections—check whether their comments are actually right before we change anything.",
+    "should_trigger": true,
+    "regression_source": "seed-triage-external-review"
+  },
+  {
+    "query": "I just finished implementing the retry handler—strip any console.logs from my diff, run the test suite, and give me a completion receipt.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-verify-work"
+  },
+  {
+    "query": "Before writing code, plan the data shapes and blast radius for migrating our session store to Redis.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-plan-change"
+  },
+  {
+    "query": "Stage my verified changes into atomic commits, push the branch, and open a PR.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-ship-pr"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "skill_name": "write-handoff",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I need to switch to a new session to finish this refactor. Write a handoff snapshot and save it to disk without polluting git status.",
+      "expected_output": "Separates verified facts from unverified assumptions, records key decisions and dead ends tried, defines the exact next atomic step, and writes to $(git rev-parse --git-dir)/dstack-handoff.md instead of the repo working tree.",
+      "files": [],
+      "expectations": [
+        "Separates Done & Verified facts from Open Questions / Unverified Assumptions",
+        "Records Key Decisions with rationale/evidence and Dead Ends to avoid repeating",
+        "Saves inside $(git rev-parse --git-dir)/dstack-handoff.md rather than creating an untracked file in the working tree"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

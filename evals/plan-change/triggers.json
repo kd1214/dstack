@@ -1,0 +1,32 @@
+[
+  {
+    "query": "Before writing code, help me plan migrating our auth middleware from JWT cookies to opaque sessions across the API and worker packages, comparing data shapes, blast radius, and risk-first slices.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "先别改代码，帮我规划下订单状态机重构：对比下两种类型设计，盘清楚影响面和最小实施切片。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "I want to add rate limiting to the billing webhook endpoint—inspect the callers and give me a quick plan before touching any files.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "I have a rough startup idea for an AI bookmark manager and I'm not sure what features or pricing model make sense—interview me to figure it out.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-grill-me"
+  },
+  {
+    "query": "Spin up two throwaway prototypes in /tmp comparing SQLite FTS5 vs Tantivy on 100k docs and measure real query latency.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-try-prototype"
+  },
+  {
+    "query": "I already finished the refactor—verify my work on the real CLI and run the test suite before I commit.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-verify-work"
+  }
+]

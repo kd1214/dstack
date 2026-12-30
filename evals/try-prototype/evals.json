@@ -1,0 +1,17 @@
+{
+  "skill_name": "try-prototype",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Compare two approaches for parsing our custom Flat YAML frontmatter (line-by-line state machine vs regex block split) using throwaway prototypes and benchmark them on 10k parses including edge cases.",
+      "expected_output": "Creates isolated prototypes under /tmp without modifying any repository files, runs both against the exact same edge-case + timing harness, explains the measured numbers against baseline, selects a winner while noting any edge-case guard worth grafting from the runner-up, and cleans up temp artifacts.",
+      "files": [],
+      "expectations": [
+        "Executes exclusively in /tmp or a disposable worktree with zero working-tree edits",
+        "Tests both candidates against an identical harness of edge cases and timing runs",
+        "Reports measured results with baseline context and notes any worthwhile detail to graft onto the winning approach"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

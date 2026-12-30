@@ -1,0 +1,17 @@
+{
+  "skill_name": "trace-code",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Trace how `npm run validate` discovers, parses, and validates skills and README catalogs end-to-end in this repo, citing exact file:line hops and git history where relevant.",
+      "expected_output": "Performs a strictly read-only trace citing verified file:line hops from CLI entry through validateRepo, frontmatter/link checks, evals validation, and README drift checking, flagging any dynamic/untraced boundaries explicitly without guessing.",
+      "files": [],
+      "expectations": [
+        "Does not modify or create any files",
+        "Cites exact, verified file:line and symbol hops across the execution chain without hallucinating intermediate steps",
+        "Provides a concise TL;DR followed by the numbered execution chain"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

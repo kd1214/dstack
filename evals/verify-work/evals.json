@@ -1,0 +1,18 @@
+{
+  "skill_name": "verify-work",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Verify my current CLI changes before I commit. Make sure no debug logs or AI filler prose remain and prove the real command works, not just mocked unit tests.",
+      "expected_output": "Audits git status/diff, strips code and prose slop per anti-slop.md, runs both automated tests and a real-surface CLI execution check after any cleanup edits, and emits a Verification Receipt.",
+      "files": [],
+      "expectations": [
+        "Inspects git status and git diff before claiming pass",
+        "Exercises the real runtime surface rather than relying solely on compilation or mocked unit tests",
+        "Re-runs verification commands after any de-slop cleanup edit",
+        "Outputs a structured Verification Receipt with Verdict, Criteria Check, Evidence, Cleanup, and Residual Risks"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

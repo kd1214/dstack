@@ -1,0 +1,32 @@
+[
+  {
+    "query": "Trace the end-to-end execution path of an order refund from the HTTP controller through the BullMQ worker to Postgres with exact file:line hops, and check git history for why `skipLedgerLock` exists.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "刚接手这个仓库，帮我把 webhook 验签和异步重试的完整跨文件调用链追出来，并用 git log -S 查下为什么会有那段奇怪的 sleep(250) 兜底。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Before anyone deletes the legacy fallback in `src/billing/reconcile.ts`, trace all upstream callers and use git blame/log archaeology to uncover why it was added.",
+    "should_trigger": true,
+    "regression_source": "seed-chestertons-fence"
+  },
+  {
+    "query": "What does `Array.prototype.flatMap` do in JavaScript?",
+    "should_trigger": false,
+    "regression_source": "seed-simple-syntax-qa"
+  },
+  {
+    "query": "Plan the implementation slices and blast radius for adding multi-currency support to `reconcile.ts`.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-plan-change"
+  },
+  {
+    "query": "Review my PR diff on `reconcile.ts` and tell me if I introduced any regressions.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-review-code"
+  }
+]

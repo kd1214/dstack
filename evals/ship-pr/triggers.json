@@ -1,0 +1,32 @@
+[
+  {
+    "query": "Tests and CLI verification all passed—split my working tree into clean atomic commits and open a PR with clear proof and rollback notes.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "测试都实测通过了，帮我检查下暂存文件别把临时配置带进去，按逻辑提交并创建一个高信噪比的 PR。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Update the existing GitHub PR description for this branch with our latest benchmark evidence and migration risk notes.",
+    "should_trigger": true,
+    "regression_source": "seed-update-pr"
+  },
+  {
+    "query": "Run the test suite and audit my diff to prove this bugfix actually works before we commit.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-verify-work"
+  },
+  {
+    "query": "I'm stopping partway through this broken migration—write a handoff note so tomorrow's session knows which approaches failed.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-write-handoff"
+  },
+  {
+    "query": "Review my teammate's PR #91 for security bugs and race conditions without modifying files.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-review-code"
+  }
+]

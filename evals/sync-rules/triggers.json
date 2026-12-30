@@ -1,0 +1,32 @@
+[
+  {
+    "query": "Our CLAUDE.md has grown to 380 lines of stale directory trees—prune and sync it into a clean <=100-line AGENTS.md with verified commands and real smoke-test steps.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "给这个新仓库初始化一份精简的 AGENTS.md，把实测能跑通的构建单测命令、真实冒烟验证方式和禁止手改生成目录的红线写进去。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "We just wasted 20 minutes because running git in this sandbox requires bypassing `~/.gitconfig` delta includes—record this repo landmine cleanly in AGENTS.md.",
+    "should_trigger": true,
+    "regression_source": "seed-capture-landmine"
+  },
+  {
+    "query": "review-code false-triggered on a single-line typo fix—add a negative trigger to dstack's triggers.json and tune the skill description.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-tune-skill"
+  },
+  {
+    "query": "Add Zod validation rules for user registration emails in `src/schemas/user.ts`.",
+    "should_trigger": false,
+    "regression_source": "seed-app-validation-rules"
+  },
+  {
+    "query": "Update `.eslintrc.json` to ban unused imports across `packages/web`.",
+    "should_trigger": false,
+    "regression_source": "seed-linter-config"
+  }
+]

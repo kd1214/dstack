@@ -1,0 +1,17 @@
+{
+  "skill_name": "tune-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "In a business project without a local dstack checkout, verify-work missed checking untracked temp files. Tune the skill.",
+      "expected_output": "Follows the 3-step source repo discovery, enters Standalone Consumer Fallback Mode, refuses to mutate copy-installed host skill directories, checks whether a structural check or local AGENTS.md rule helps the current repo, and outputs an upstream-ready evals.json regression snippet plus minimal SKILL.md diff.",
+      "files": [],
+      "expectations": [
+        "Follows the 3-step source repo discovery order",
+        "Does not edit copy-installed files under ~/.agents/skills/ or ~/.claude/skills/",
+        "Clearly states Standalone Fallback Mode and outputs an upstream-ready regression JSON snippet and minimal diff"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

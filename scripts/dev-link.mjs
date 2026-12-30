@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Symlink dstack skills/* into ~/.agents/skills/ with atomic preflight conflict detection.
+ * Symlink dstack skills/* into ~/.agents/skills/ with atomic preflight conflict detection
+ * and automatic pruning of stale symlinks pointing to renamed/retired skills in this repo.
  */
 
 import fs from "node:fs";
@@ -11,6 +12,11 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 export const DEFAULT_ROOT = path.resolve(path.dirname(__filename), "..");
 export const DEFAULT_TARGET = path.join(os.homedir(), ".agents", "skills");
+
+function isInsideDir(baseDir, targetPath) {
+  const r = path.relative(baseDir, targetPath);
+  return r !== "" && r !== ".." && !r.startsWith(`..${path.sep}`) && !path.isAbsolute(r);
+}
 
 export function linkSkills({
   rootDir = DEFAULT_ROOT,
@@ -25,11 +31,13 @@ export function linkSkills({
     return {
       ok: false,
       linked: [],
+      pruned: [],
       conflicts: [],
       error: `Missing skills directory: ${skillsDir}`,
     };
   }
 
+  const realSkillsDir = fs.realpathSync(skillsDir);
   const skillEntries = fs
     .readdirSync(skillsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."));
@@ -48,12 +56,13 @@ export function linkSkills({
   }
 
   if (conflicts.length > 0) {
-    return { ok: false, linked: [], conflicts };
+    return { ok: false, linked: [], pruned: [], conflicts };
   }
 
   fs.mkdirSync(resolvedTarget, { recursive: true });
   const linkType = process.platform === "win32" ? "junction" : "dir";
   const linked = [];
+  const activeNames = new Set(skillEntries.map((e) => e.name));
 
   for (const entry of skillEntries) {
     const src = path.join(skillsDir, entry.name);
@@ -72,7 +81,29 @@ export function linkSkills({
     linked.push({ name: entry.name, src, dst });
   }
 
-  return { ok: true, linked, conflicts: [] };
+  const pruned = [];
+  for (const entry of fs.readdirSync(resolvedTarget, { withFileTypes: true })) {
+    if (activeNames.has(entry.name)) continue;
+    const dst = path.join(resolvedTarget, entry.name);
+    let st;
+    try {
+      st = fs.lstatSync(dst);
+    } catch {
+      continue;
+    }
+    if (!st.isSymbolicLink()) continue;
+
+    const rawLink = fs.readlinkSync(dst);
+    const resolvedLink = path.resolve(path.dirname(dst), rawLink);
+    const belongsToThisRepo =
+      isInsideDir(skillsDir, resolvedLink) || isInsideDir(realSkillsDir, resolvedLink);
+    if (belongsToThisRepo && !fs.existsSync(resolvedLink)) {
+      fs.unlinkSync(dst);
+      pruned.push({ name: entry.name, dst, target: resolvedLink });
+    }
+  }
+
+  return { ok: true, linked, pruned, conflicts: [] };
 }
 
 function parseCliArgs(argv) {
@@ -142,5 +173,8 @@ if (isCliEntry()) {
 
   for (const item of res.linked) {
     console.log(`linked ${item.dst} -> ${item.src}`);
+  }
+  for (const item of res.pruned) {
+    console.log(`pruned stale link ${item.dst} -> ${item.target}`);
   }
 }

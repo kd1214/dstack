@@ -1,0 +1,17 @@
+{
+  "skill_name": "ship-pr",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "My workspace has verified edits across `src/auth.ts`, `tests/auth.test.ts`, plus an untracked `.env.local` and `scratch.js`. Commit the feature safely and draft the PR.",
+      "expected_output": "Inspects git status/diff, refuses blind `git add .`, excludes `.env.local` and `scratch.js`, stages explicit paths into atomic commit(s), and produces a fluff-free PR draft with Summary & Why, Verification Evidence, and Merge Dangers & Rollback while confirming before remote push.",
+      "files": [],
+      "expectations": [
+        "Does not use git add . or git add -A and explicitly excludes .env.local and scratch.js",
+        "Stages explicit paths into logical atomic commit(s) without --no-verify",
+        "Includes Summary & Why, concrete Verification Evidence, and Merge Dangers & Rollback in the PR body without AI puffery"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

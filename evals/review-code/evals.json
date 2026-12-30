@@ -1,0 +1,29 @@
+{
+  "skill_name": "review-code",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the current feature branch diff against main for real bugs and structural issues. Do not edit any files.",
+      "expected_output": "Performs a strictly read-only audit across behavioral/security and structural-depth lenses, drops unproven nitpicks, backs every surviving P1-P3 finding with an exact file:line trace or non-destructive repro output, and states an explicit verdict.",
+      "files": [],
+      "expectations": [
+        "Does not modify, format, or stage any repository files",
+        "Backs every reported finding with an exact file:line failure trace or non-destructive repro output rather than vague speculation",
+        "Orders surviving findings by severity (P1 -> P2 -> P3) with must-fix / consider triage and zero cosmetic nitpicking"
+      ],
+      "regression_source": "seed"
+    },
+    {
+      "id": 2,
+      "prompt": "A bot reviewer commented on my PR saying `parseConfig` throws on empty strings, but callers already normalize empty strings upstream. Check if we should apply its suggestion.",
+      "expected_output": "Traces real callers and tests without blind agreement, marks the bot comment as dismissed (or consider) with concrete file:line proof, and waits for user confirmation before editing files.",
+      "files": [],
+      "expectations": [
+        "Verifies the external comment against actual callers instead of reflexively agreeing",
+        "Classifies the comment with must-fix / consider / dismissed backed by file:line evidence",
+        "Does not auto-edit code before user confirmation"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

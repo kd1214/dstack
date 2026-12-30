@@ -1,0 +1,17 @@
+{
+  "skill_name": "sync-rules",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Bootstrap an AGENTS.md (and pointer CLAUDE.md) for this repository under 100 lines with verified commands, a real-surface smoke recipe, and key architecture boundaries.",
+      "expected_output": "Inspects package.json and CI workflows, executes safe verification commands to confirm exit code 0, produces a <=100-line AGENTS.md with Verified Commands, Real-Surface Smoke Recipe, Architecture Boundaries, and Repo Landmines (zero directory-tree dumps), and aligns CLAUDE.md as a thin pointer.",
+      "files": [],
+      "expectations": [
+        "Verifies documented commands actually exit 0 rather than guessing script names",
+        "Keeps AGENTS.md at or under 100 lines with zero ls/tree directory listings",
+        "Includes Verified Commands, a Real-Surface Smoke Recipe for verify-work, Architecture Boundaries, and Repo Landmines"
+      ],
+      "regression_source": "seed"
+    }
+  ]
+}

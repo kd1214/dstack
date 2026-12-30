@@ -18,8 +18,8 @@ function writeFile(filePath, content) {
 function defaultSkillMd({
   name = "alpha-skill",
   description = "Run deterministic alpha checks with clear boundaries. Use when checking alpha flows. Do NOT use for unrelated work.",
-  layer = "verify",
-  tier = "core",
+  stage = "verify",
+  scope = "core",
   body = "# Alpha Skill\n\nFollow concrete steps.\n",
 } = {}) {
   return [
@@ -28,8 +28,8 @@ function defaultSkillMd({
     `description: "${description}"`,
     "license: MIT",
     "metadata:",
-    `  layer: ${layer}`,
-    `  tier: ${tier}`,
+    `  stage: ${stage}`,
+    `  scope: ${scope}`,
     "---",
     "",
     body,
@@ -66,7 +66,7 @@ function defaultReadme(rows = ["| `alpha-skill` | `verify` | `core` | Alpha veri
     "# Fixture Repo",
     "",
     "<!-- dstack-catalog:start -->",
-    "| Skill | Layer | Tier | Purpose |",
+    "| Skill | Stage | Scope | Purpose |",
     "| :--- | :--- | :--- | :--- |",
     ...rows,
     "<!-- dstack-catalog:end -->",
@@ -107,7 +107,8 @@ test("1. real repository baseline passes validateRepo(DEFAULT_ROOT)", () => {
   const res = validateRepo(DEFAULT_ROOT);
   assert.equal(res.ok, true, `Unexpected errors: ${res.errors.join("\n")}`);
   assert.deepEqual(res.errors, []);
-  assert.ok(res.skillCount >= 4);
+  assert.equal(res.skillCount, 9);
+  assert.equal(res.coreCount, 6);
 });
 
 test("2. [P1-1] CLI works from outside cwd, supports --root, and rejects unknown flags", (t) => {
@@ -133,11 +134,13 @@ test("2. [P1-1] CLI works from outside cwd, supports --root, and rejects unknown
   );
 });
 
-test("3. [P1-2] linkSkills creates symlinks safely, handles dangling links, and aborts on non-symlink unless --force", (t) => {
+test("3. [P1-2] linkSkills creates symlinks safely, prunes stale repo symlinks, and aborts on non-symlink unless --force", (t) => {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), "dstack-link-repo-"));
+  const otherRepo = fs.mkdtempSync(path.join(os.tmpdir(), "dstack-other-repo-"));
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "dstack-link-target-"));
   t.after(() => {
     fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(otherRepo, { recursive: true, force: true });
     fs.rmSync(target, { recursive: true, force: true });
   });
 
@@ -153,7 +156,18 @@ test("3. [P1-2] linkSkills creates symlinks safely, handles dangling links, and 
   assert.equal(r1.linked.length, 2);
   assert.equal(fs.lstatSync(path.join(target, "alpha-skill")).isSymbolicLink(), true);
 
-  // Replace dangling symlink idempotently
+  // Stale repo symlink is pruned on skill rename, while external dangling symlink is untouched
+  fs.symlinkSync(path.join(repo, "skills", "old-renamed"), path.join(target, "old-renamed"), "dir");
+  fs.symlinkSync(path.join(otherRepo, "external-missing"), path.join(target, "external-skill"), "dir");
+  const rPrune = linkSkills({ rootDir: repo, targetDir: target });
+  assert.equal(rPrune.ok, true);
+  assert.equal(rPrune.pruned.length, 1);
+  assert.equal(rPrune.pruned[0].name, "old-renamed");
+  assert.equal(fs.existsSync(path.join(target, "old-renamed")), false);
+  assert.equal(fs.lstatSync(path.join(target, "external-skill")).isSymbolicLink(), true);
+  fs.unlinkSync(path.join(target, "external-skill"));
+
+  // Replace dangling symlink on active skill name idempotently
   fs.unlinkSync(path.join(target, "alpha-skill"));
   fs.symlinkSync(path.join(repo, "does-not-exist"), path.join(target, "alpha-skill"), "dir");
   const r2 = linkSkills({ rootDir: repo, targetDir: target });
@@ -272,15 +286,17 @@ test("7. [P2-4a] empty or whitespace-only SKILL.md body is rejected", (t) => {
   assert.ok(res.errors.some((e) => e.includes("body cannot be empty")));
 });
 
-test("8. [P2-4b] duplicate top-level frontmatter keys and metadata.* keys are rejected", (t) => {
+test("8. [P2-4b] duplicate frontmatter keys and legacy layer/tier keys are rejected", (t) => {
   const dupSkill = [
     "---",
     "name: alpha-skill",
     "name: alpha-skill",
     'description: "Run deterministic alpha checks with clear boundaries. Use when checking alpha flows. Do NOT use for unrelated work."',
     "metadata:",
+    "  stage: verify",
+    "  stage: ship",
+    "  scope: core",
     "  layer: verify",
-    "  layer: flow",
     "  tier: core",
     "metadata:",
     "  owner: team",
@@ -293,7 +309,9 @@ test("8. [P2-4b] duplicate top-level frontmatter keys and metadata.* keys are re
   const res = validateRepo(repo);
   assert.equal(res.ok, false);
   assert.ok(res.errors.some((e) => e.includes('duplicate frontmatter key "name"')));
-  assert.ok(res.errors.some((e) => e.includes('duplicate frontmatter key "metadata.layer"')));
+  assert.ok(res.errors.some((e) => e.includes('duplicate frontmatter key "metadata.stage"')));
+  assert.ok(res.errors.some((e) => e.includes('legacy key "metadata.layer" is unsupported')));
+  assert.ok(res.errors.some((e) => e.includes('legacy key "metadata.tier" is unsupported')));
   assert.ok(res.errors.some((e) => e.includes('duplicate frontmatter key "metadata"')));
 });
 
@@ -331,7 +349,7 @@ test("10. [P3-6b] description rejects escaped quotes/newlines and angle brackets
   });
   const angleRes = validateRepo(angleRepo);
   assert.equal(angleRes.ok, false);
-  assert.ok(angleRes.errors.some((e) => e.includes('must not contain "<" or ">"' )));
+  assert.ok(angleRes.errors.some((e) => e.includes('must not contain "<" or ">"')));
 
   const singleQuoteRepo = makeFixtureRepo(t, {
     skillMd: defaultSkillMd({
@@ -351,57 +369,62 @@ test("11. [P2-5a] lowercase skill.md is caught deterministically on case-insensi
   assert.ok(res.errors.some((e) => e.includes('wrong filename case "skill.md"')));
 });
 
-test("12. [P2-5a] domains/ topology accepts valid domain skill and rejects invalid/empty layouts", (t) => {
-  // Valid domain skill
+test("12. [P2-5a] stacks/ topology accepts valid stack skill and rejects legacy domains/ or invalid layouts", (t) => {
+  // Valid stack skill
   const validRepo = makeFixtureRepo(t, {
     readme: defaultReadme([
       "| `alpha-skill` | `verify` | `core` | Alpha verification skill |",
-      "| `react-hooks` | `build` | `domain` | React hooks discipline |",
+      "| `react-hooks` | `build` | `stack` | React hooks discipline |",
     ]),
   });
   writeFile(
-    path.join(validRepo, "domains", "react", "skills", "react-hooks", "SKILL.md"),
+    path.join(validRepo, "stacks", "react", "skills", "react-hooks", "SKILL.md"),
     defaultSkillMd({
       name: "react-hooks",
-      layer: "build",
-      tier: "domain",
+      stage: "build",
+      scope: "stack",
       description: "Enforce React hooks dependency and effect rules safely. Use when writing React hooks. Do NOT use for backend code.",
     })
   );
   const validRes = validateRepo(validRepo);
   assert.equal(validRes.ok, true, `Unexpected errors: ${validRes.errors.join("\n")}`);
 
-  // Empty domains/
-  const emptyDomains = makeFixtureRepo(t);
-  fs.mkdirSync(path.join(emptyDomains, "domains"));
-  assert.ok(validateRepo(emptyDomains).errors.some((e) => e.includes("domains/: empty placeholder")));
+  // Legacy domains/ rejected
+  const legacyDomains = makeFixtureRepo(t);
+  fs.mkdirSync(path.join(legacyDomains, "domains"));
+  assert.ok(validateRepo(legacyDomains).errors.some((e) => e.includes("domains/: legacy directory is unsupported")));
 
-  // Missing skills/ segment under domains/react/
+  // Empty stacks/
+  const emptyStacks = makeFixtureRepo(t);
+  fs.mkdirSync(path.join(emptyStacks, "stacks"));
+  assert.ok(validateRepo(emptyStacks).errors.some((e) => e.includes("stacks/: empty placeholder")));
+
+  // Missing skills/ segment under stacks/react/
   const missingSkillsSeg = makeFixtureRepo(t);
-  fs.mkdirSync(path.join(missingSkillsSeg, "domains", "react", "react-hooks"), { recursive: true });
+  fs.mkdirSync(path.join(missingSkillsSeg, "stacks", "react", "react-hooks"), { recursive: true });
   const segRes = validateRepo(missingSkillsSeg);
   assert.equal(segRes.ok, false);
-  assert.ok(segRes.errors.some((e) => e.includes("domains/react: missing required skills/")));
+  assert.ok(segRes.errors.some((e) => e.includes("stacks/react: missing required skills/")));
 
-  // Empty domains/react/skills/
-  const emptyDomainSkills = makeFixtureRepo(t);
-  fs.mkdirSync(path.join(emptyDomainSkills, "domains", "react", "skills"), { recursive: true });
+  // Empty stacks/react/skills/
+  const emptyStackSkills = makeFixtureRepo(t);
+  fs.mkdirSync(path.join(emptyStackSkills, "stacks", "react", "skills"), { recursive: true });
   assert.ok(
-    validateRepo(emptyDomainSkills).errors.some((e) => e.includes("domains/react/skills: empty placeholder"))
+    validateRepo(emptyStackSkills).errors.some((e) => e.includes("stacks/react/skills: empty placeholder"))
   );
 
-  // Lowercase skill.md in domains/react/skills/react-bad/
-  const wrongCaseDomain = makeFixtureRepo(t);
+  // Lowercase skill.md in stacks/react/skills/react-bad/
+  const wrongCaseStack = makeFixtureRepo(t);
   writeFile(
-    path.join(wrongCaseDomain, "domains", "react", "skills", "react-bad", "skill.md"),
-    defaultSkillMd({ name: "react-bad", tier: "domain" })
+    path.join(wrongCaseStack, "stacks", "react", "skills", "react-bad", "skill.md"),
+    defaultSkillMd({ name: "react-bad", scope: "stack" })
   );
   assert.ok(
-    validateRepo(wrongCaseDomain).errors.some((e) => e.includes('wrong filename case "skill.md"'))
+    validateRepo(wrongCaseStack).errors.some((e) => e.includes('wrong filename case "skill.md"'))
   );
 });
 
-test("13. [P3-6a] evals/ directory inside skill dir or domain stack dir is forbidden", (t) => {
+test("13. [P3-6a] evals/ directory inside skill dir or stack dir is forbidden", (t) => {
   const inSkill = makeFixtureRepo(t);
   fs.mkdirSync(path.join(inSkill, "skills", "alpha-skill", "evals"));
   assert.ok(
@@ -414,10 +437,10 @@ test("13. [P3-6a] evals/ directory inside skill dir or domain stack dir is forbi
     validateRepo(upperEvals).errors.some((e) => e.includes("skills/alpha-skill/Evals: evals directory is forbidden"))
   );
 
-  const inDomain = makeFixtureRepo(t);
-  fs.mkdirSync(path.join(inDomain, "domains", "react", "evals"), { recursive: true });
+  const inStack = makeFixtureRepo(t);
+  fs.mkdirSync(path.join(inStack, "stacks", "react", "evals"), { recursive: true });
   assert.ok(
-    validateRepo(inDomain).errors.some((e) => e.includes("domains/react/evals: evals directory is forbidden"))
+    validateRepo(inStack).errors.some((e) => e.includes("stacks/react/evals: evals directory is forbidden"))
   );
 });
 

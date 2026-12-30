@@ -1,0 +1,32 @@
+[
+  {
+    "query": "We are torn between Zod, Valibot, and ArkType for validating 50k webhook payloads/sec—spin up isolated prototypes in /tmp and benchmark real throughput and error output without touching our repo.",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "先别改项目源码，在 /tmp 里试写两个抛弃式原型对比下 SQLite FTS5 和内存倒排索引在中文分词下的真实延迟和代码复杂度。",
+    "should_trigger": true,
+    "regression_source": "seed"
+  },
+  {
+    "query": "Run a quick throwaway prototype outside the working tree to verify whether Node 22 native sqlite supports custom collations before we plan the migration.",
+    "should_trigger": true,
+    "regression_source": "seed-single-probe"
+  },
+  {
+    "query": "We already decided to use Zod—plan the blast radius and vertical slices for migrating `src/api/validators.ts`.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-plan-change"
+  },
+  {
+    "query": "I have a vague idea for a developer productivity SaaS—interview me to narrow down the MVP features.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-grill-me"
+  },
+  {
+    "query": "Implement the production Redis rate limiter directly in `src/middleware/rateLimit.ts` using TDD.",
+    "should_trigger": false,
+    "regression_source": "seed-boundary-build-tdd"
+  }
+]
